@@ -1,11 +1,11 @@
-FROM rust:1.82.0 as build
+FROM rust:1.95 as build
 ENV PKG_CONFIG_ALLOW_CROSS=1
 
 WORKDIR /usr/src/sananmuunnos
 COPY . .
 RUN cargo install --path .
 
-FROM node:18 as buildjs
+FROM node:24-slim as buildjs
 WORKDIR /usr/src/sananmuunnos/sananmuunnos-js
 COPY sananmuunnos-js .
 RUN npm install; npm run build

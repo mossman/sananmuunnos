@@ -1,1 +1,8 @@
 target/
+fuzz/
+node_modules/
+sananmuunnos-js/node_modules/
+sananmuunnos-js/dist/
+kaikki.txt
+sananmuunnossanat.txt
+.git/
