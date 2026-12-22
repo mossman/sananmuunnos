@@ -1,12 +1,13 @@
 <script lang="ts">
-  export let secondword;
-  export let firstword;
-  export let liked;
-  export let failed;
-  export let count;
+  let { firstword, secondword, count }: { firstword: string; secondword: string; count: number } = $props();
 
-  async function like() {
-    const res = await fetch("/api/like", {
+  let liked = $state(false);
+  let failed = $state(false);
+  let added = $state(0);
+
+  async function like(event: Event) {
+    event.preventDefault();
+    const response = await fetch("/api/like", {
       method: "POST",
       headers: {
         "content-type": "application/json"
@@ -15,17 +16,11 @@
         'first': firstword,
         'second': secondword,
       })
-    })
-    const response = await res;
+    });
 
     if (response.ok) {
-      try {
-        const json = response.json();
-        liked = true;
-        count += 1;
-      } catch (e) {
-        failed = true;
-      } 
+      liked = true;
+      added += 1;
     } else {
       failed = true;
     }
@@ -41,13 +36,13 @@
     {secondword}
   </td>
   <td class="py-4 px-6 text-sm font-medium text-right whitespace-nowrap">
-    {count}
+    {count + added}
     {#if liked}
     💪
     {:else if failed}
     💩
     {:else}
-    <a href={"#"} on:click|preventDefault={like} class="text-blue-600 hover:text-blue-900">🍺</a>
+    <a href={"#"} onclick={like} class="text-blue-600 hover:text-blue-900">🍺</a>
     {/if}
   </td>
 </tr>

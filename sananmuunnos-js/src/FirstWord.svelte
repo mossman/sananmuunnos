@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let word;
+  let { word }: { word: string } = $props();
 </script>
 
 

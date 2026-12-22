@@ -4,42 +4,32 @@ import SecondWord from "./SecondWord.svelte";
 import TopWord from "./TopWord.svelte";
 import { BarLoader } from 'svelte-loading-spinners';
 
-  let word = '';
+  type Result = { rootword: string; endings: string[] };
+  type Top = { first: string; second: string; count: number };
 
-  let promise = Promise.resolve([]);
-  let top_promise = Promise.resolve([]);
+  let word = $state('');
 
-  async function fetchItems() {
-    const response = await fetch("/api/word/"+word);
+  let promise: Promise<Result[]> = $state(Promise.resolve([]));
+  let top_promise: Promise<Top[]> = $state(Promise.resolve([]));
 
-    if (response.ok) {
-      return response.json();
-    } else {
-      throw new Error(items);
+  async function fetchJson<T>(url: string): Promise<T> {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Haku epäonnistui (${response.status})`);
     }
+    return response.json();
   }
 
   const getItems = () => {
-    promise = fetchItems();
+    promise = fetchJson<Result[]>("/api/word/" + encodeURIComponent(word));
     top_promise = Promise.resolve([]);
   }
 
-  async function fetchTopItems() {
-    const response = await fetch("/api/likes");
-
-    if (response.ok) {
-      return response.json();
-    } else {
-      throw new Error(items);
-    }
-  }
-
-  const getTopItems = () => {
-    top_promise = fetchTopItems();
+  const getTopItems = (event: Event) => {
+    event.preventDefault();
+    top_promise = fetchJson<Top[]>("/api/likes");
     promise = Promise.resolve([]);
-
   }
-
 
 </script>
 
@@ -54,16 +44,16 @@ import { BarLoader } from 'svelte-loading-spinners';
     <div class="menu w-full lg:block flex-grow lg:flex lg:items-center lg:w-auto lg:px-3 px-8">
       <div class="text-md font-bold text-blue-700 lg:flex-grow">
         <a href={"#"}
-          on:click|preventDefault={getTopItems}
+          onclick={getTopItems}
           class="block mt-4 lg:inline-block lg:mt-0 hover:text-white px-4 py-2 rounded hover:bg-blue-700 mr-2">
           Parhaat
         </a>
       </div>
       <div class="relative mx-auto text-gray-600 lg:block">
         <input
-            bind:value={word} on:change={getItems} class="border-2 border-gray-300 bg-white h-10 pl-2 pr-8 rounded-lg text-sm focus:outline-none"
+            bind:value={word} onchange={getItems} class="border-2 border-gray-300 bg-white h-10 pl-2 pr-8 rounded-lg text-sm focus:outline-none"
             type="search" name="search" placeholder="Ruma sana"/>
-        <button type="submit" class="absolute right-0 top-0 mt-3 mr-2">
+        <button type="submit" aria-label="Hae" class="absolute right-0 top-0 mt-3 mr-2">
           <svg class="text-gray-600 h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg"
                 version="1.1" id="Capa_1" x="0px" y="0px"
                 viewBox="0 0 56.966 56.966" style="enable-background:new 0 0 56.966 56.966;"
@@ -104,25 +94,25 @@ import { BarLoader } from 'svelte-loading-spinners';
                       </thead>
                       <tbody>
                         {#await promise}
-                          <div class="content-center"><BarLoader size=60></BarLoader></div>
+                          <tr><td colspan="3"><div class="content-center"><BarLoader size="60" /></div></td></tr>
                         {:then items}
                           {#each items as item}
                         <FirstWord word={item.rootword}/>
                         {#each item.endings as ending}
-                        <SecondWord firstword={item.rootword} secondword={ending} failed={false} liked={false}/>
+                        <SecondWord firstword={item.rootword} secondword={ending}/>
                           {/each}
                         {/each}
                       {:catch error}
-                        <p>{error.message}</p>
+                        <tr><td colspan="3">{error.message}</td></tr>
                       {/await}
                       {#await top_promise}
-                      <div class="content-center"><BarLoader size=60></BarLoader></div>
+                      <tr><td colspan="3"><div class="content-center"><BarLoader size="60" /></div></td></tr>
                       {:then items}
                       {#each items as item}
-                      <TopWord firstword={item.first} secondword={item.second} count={item.count} liked={false} failed={false}/>
+                      <TopWord firstword={item.first} secondword={item.second} count={item.count}/>
                       {/each}
                     {:catch error}
-                      <p>{error.message}</p>
+                      <tr><td colspan="3">{error.message}</td></tr>
                     {/await}
 
 
@@ -133,6 +123,7 @@ import { BarLoader } from 'svelte-loading-spinners';
       </div>
   </div>
 
+  </div>
 </main>
 
 <style>

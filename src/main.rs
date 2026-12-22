@@ -1,6 +1,4 @@
-extern crate clap;
-
-use clap::{Arg, App};
+use clap::Parser;
 use sananmuunnos::SpoonMaps;
 
 fn load_maps(filename: &str, ftype: &str) -> SpoonMaps {
@@ -11,41 +9,32 @@ fn load_maps(filename: &str, ftype: &str) -> SpoonMaps {
     }
 }
 
+#[derive(Parser)]
+#[command(name = "sananmuunnos", version, author)]
+struct Args {
+    /// word list
+    #[arg(short, long, value_name = "FILE", default_value = "sanat.xml")]
+    wordlist: String,
+
+    /// format
+    #[arg(short, long, value_name = "FORMAT", default_value = "kotusxml")]
+    format: String,
+
+    /// Dirty word
+    #[arg(value_name = "WORD")]
+    word: Option<String>,
+}
+
 fn main() {
-    let matches = App::new("sananmuunnos")
-        .version("0.1")
-        .author("antti.hayrynen@gmail.com")
-        .arg(Arg::with_name("wordlist")
-            .short('w')
-            .long("wordlist")
-            .value_name("FILE")
-            .default_value("sanat.xml")
-            .help("word list")
-            .takes_value(true))
-        .arg(Arg::with_name("format")
-            .short('f')
-            .long("format")
-            .value_name("FORMAT")
-            .default_value("kotusxml")
-            .help("format")
-            .takes_value(true))
-        .arg(Arg::with_name("WORD")
-            .help("Dirty word")
-            .required(false)
-            .index(1))
-        .get_matches();
-    
+    let args = Args::parse();
 
-
-    if matches.is_present("WORD") {
-        let word  = matches.value_of("WORD").unwrap();
-    
-        let spoonmaps = load_maps(matches.value_of("wordlist").unwrap(), matches.value_of("format").unwrap());
-        for wordresult in spoonmaps.spoonerism(word).iter() {
+    if let Some(word) = args.word {
+        let spoonmaps = load_maps(&args.wordlist, &args.format);
+        for wordresult in spoonmaps.spoonerism(&word).iter() {
             println!("{}", wordresult.rootword);
             for ending in wordresult.endings.iter() {
                 println!("      {}", ending);
             }
-        };
+        }
     }
 }
