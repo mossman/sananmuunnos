@@ -1,11 +1,12 @@
 <script lang="ts">
-  export let secondword;
-  export let firstword;
-  export let liked;
-  export let failed;
+  let { firstword, secondword }: { firstword: string; secondword: string } = $props();
 
-  async function like() {
-    const res = await fetch("/api/like", {
+  let liked = $state(false);
+  let failed = $state(false);
+
+  async function like(event: Event) {
+    event.preventDefault();
+    const response = await fetch("/api/like", {
       method: "POST",
       headers: {
         "content-type": "application/json"
@@ -14,16 +15,10 @@
         'first': firstword,
         'second': secondword,
       })
-    })
-    const response = await res;
+    });
 
     if (response.ok) {
-      try {
-        const json = response.json();
-        liked = true;
-      } catch (e) {
-        failed = true;
-      } 
+      liked = true;
     } else {
       failed = true;
     }
@@ -43,7 +38,7 @@
   {:else if failed}
   💩
   {:else}
-  <a href={"#"} on:click|preventDefault={like} class="text-blue-600 hover:text-blue-900">🍺</a>
+  <a href={"#"} onclick={like} class="text-blue-600 hover:text-blue-900">🍺</a>
   {/if}
   </td>
 </tr>

@@ -13,7 +13,7 @@ use sananmuunnos::schema::{likes,likes_count};
 use chrono::Utc;
 use std::env;
 
-use rand::{distributions::Alphanumeric, Rng}; // 0.8
+use rand::{distr::Alphanumeric, Rng};
 
 use rocket_sync_db_pools::{diesel,database};
 use rocket_sync_db_pools::diesel::RunQueryDsl;
@@ -51,7 +51,7 @@ impl<'r> FromRequest<'r> for Session {
         let session = match session {
             Some(cookie) => String::from(cookie),
             None => {
-                let new_rand: String = rand::thread_rng()
+                let new_rand: String = rand::rng()
                     .sample_iter(&Alphanumeric)
                     .take(20)
                     .map(char::from)
